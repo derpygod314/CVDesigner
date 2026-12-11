@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      background-color: white;
+      /* Ensure the iframe has a white background */
+    }
+  </style>
+</head>
+
+<body>
+  <!DOCTYPE html>
+  <html lang="en">
+
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CV Designer</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap');
+
+      :root {
+        --primary: #2563eb;
+        --dark: #1e293b;
+        --light: #f1f5f9;
+        --border: #cbd5e1;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #e2e8f0;
+        color: var(--dark);
+        font-family: Inter, Arial, sans-serif;
+      }
+
+      .app {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        width: 290px;
+        padding: 22px;
+        background: #ffffff;
+        border-right: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+      }
+
+      .sidebar h1 {
+        margin: 0 0 6px;
+        font-size: 24px;
+      }
+
+      .sidebar p {
+        margin: 0 0 24px;
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .control-group {
+        margin-bottom: 18px;
+      }
+
+      .control-group label {
+        display: block;
+        margin-bottom: 7px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #475569;
+      }
+
+      select,
+      input[type="color"],
+      input[type="file"],
+      button {
+        width: 100%;
+        min-height: 40px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: white;
+        padding: 8px 10px;
+        font: inherit;
+        font-size: 14px;
+      }
+
+      input[type="color"] {
+        padding: 4px;
+        cursor: pointer;
+      }
+
+      button {
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.2s ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+      }
+
+      .primary {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+      }
+
+      .secondary {
+        background: #f8fafc;
+      }
+
+      .danger {
+        color: #b91c1c;
+        border-color: #fecaca;
+        background: #fff1f2;
+      }
+
+      .button-stack {
+        display: grid;
+        gap: 9px;
+      }
+
+      .hint {
+        margin-top: 18px;
+        padding: 12px;
+        border-radius: 8px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .workspace {
+        flex: 1;
+        padding: 35px;
+        overflow-x: auto;
+      }
+
+      .workspace-header {
+        max-width: 900px;
+        margin: 0 auto 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+      }
+
+      .workspace-header h2 {
+        margin: 0;
+        font-size: 21px;
+      }
+
+      .workspace-header span {
+        color: #64748b;
+        font-size: 13px;
+      }
+
+      #cv {
+        width: 794px;
+        min-height: 1123px;
+        margin: 0 auto;
+        padding: 34px;
+        background: white;
+        box-shadow: 0 8px 30px rgba(15, 23, 42, 0.15);
+      }
+
+      .cv-columns {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+        min-height: 1040px;
+      }
+
+      .cv-columns.two-columns {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .cv-column {
+        min-height: 950px;
+        padding: 10px;
+        border: 2px dashed transparent;
+        border-radius: 10px;
+        transition: 0.2s ease;
+      }
+
+      .cv-column:hover,
+      .cv-column.drag-over {
+        border-color: #93c5fd;
+        background: #f8fbff;
+      }
+
+      .cv-column:empty::before {
+        content: "Drop boxes here";
+        display: block;
+        padding: 30px 10px;
+        text-align: center;
+        color: #94a3b8;
+        font-size: 13px;
+      }
+
+      .cv-block {
+        position: relative;
+        margin-bottom: 14px;
+        padding: 15px;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        cursor: grab;
+        page-break-inside: avoid;
+      }
+
+      .cv-block:hover,
+      .cv-block.selected {
+        border-color: #60a5fa;
+        box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.13);
+      }
+
+      .cv-block:active {
+        cursor: grabbing;
+      }
+
+      .cv-block-content {
+        outline: none;
+        overflow-wrap: anywhere;
+        line-height: 1.5;
+      }
+
+      .cv-title {
+        min-height: 28px;
+        margin-bottom: 7px;
+        font-size: 21px;
+        font-weight: 700;
+        line-height: 1.25;
+        outline: none;
+      }
+
+      .cv-body {
+        min-height: 34px;
+        font-size: 14px;
+        line-height: 1.55;
+        outline: none;
+        white-space: pre-wrap;
+      }
+
+      .cv-title:empty::before,
+      .cv-body:empty::before {
+        color: #94a3b8;
+        font-weight: 400;
+      }
+
+      .cv-title:empty::before {
+        content: "Section title";
+      }
+
+      .cv-body:empty::before {
+        content: "Write your content here...";
+      }
+
+      .image-content {
+        text-align: center;
+      }
+
+      .image-content img {
+        display: block;
+        max-width: 100%;
+        max-height: 260px;
+        margin: auto;
+        object-fit: contain;
+        border-radius: 5px;
+      }
+
+      .image-caption {
+        min-height: 22px;
+        margin-top: 8px;
+        color: #64748b;
+        font-size: 12px;
+        font-style: italic;
+        outline: none;
+        white-space: pre-wrap;
+      }
+
+      .image-caption:empty::before {
+        content: "Add image caption";
+        color: #94a3b8;
+      }
+
+      .cv-block-content:empty::before {
+        content: "Click here to edit";
+        color: #94a3b8;
+      }
+
+      .block-actions {
+        position: absolute;
+        right: 5px;
+        top: 5px;
+        display: none;
+        gap: 4px;
+      }
+
+      .cv-block:hover .block-actions,
+      .cv-block.selected .block-actions {
+        display: flex;
+      }
+
+      .block-actions button {
+        width: 25px;
+        min-height: 25px;
+        padding: 0;
+        border: 0;
+        border-radius: 5px;
+        font-size: 13px;
+        background: #e2e8f0;
+      }
+
+      .block-actions button:hover {
+        background: #cbd5e1;
+        transform: none;
+      }
+
+      .empty-message {
+        text-align: center;
+        color: #64748b;
+        padding: 100px 20px;
+        font-size: 15px;
+      }
+
+      @media print {
+
+        .sidebar,
+        .workspace-header,
+        .block-actions {
+          display: none !important;
+        }
+
+        body {
+          background: white;
+        }
+
+        .workspace {
+          padding: 0;
+        }
+
+        #cv {
+          margin: 0;
+          box-shadow: none;
+        }
+
+        .cv-block,
+        .cv-column {
+          border-color: transparent !important;
+          box-shadow: none !important;
+        }
+      }
+
+      @media (max-width: 900px) {
+        .app {
+          display: block;
+        }
+
+        .sidebar {
+          width: 100%;
+          height: auto;
+          position: static;
+          border-right: 0;
+          border-bottom: 1px solid var(--border);
+        }
+
+        .workspace {
+          padding: 20px;
+        }
+
+        #cv {
+          transform-origin: top left;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <h1>CV Designer</h1>
+        <p>Build your CV by adding text and image boxes to one or two columns.</p>
+
+        <div class="control-group">
+          <label for="columnCount">CV Layout</label>
+          <select id="columnCount">
+            <option value="1">One column</option>
+            <option value="2">Two columns</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label>Insert Content</label>
+          <div class="button-stack">
+            <button class="primary" id="addText">+ Add text box</button>
+            <button class="secondary" id="addImage">+ Add image box</button>
+            <input type="file" id="imageInput" accept="image/*" hidden />
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="fontFamily">Selected Box Font</label>
+          <select id="fontFamily">
+            <option value="Inter">Inter</option>
+            <option value="Arial">Arial</option>
+            <option value="Roboto">Roboto</option>
+            <option value="Montserrat">Montserrat</option>
+            <option value="Lora">Lora</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Courier New">Courier New</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="textColor">Selected Box Text Color</label>
+          <input type="color" id="textColor" value="#1e293b" />
+        </div>
+
+        <div class="control-group">
+          <label for="backgroundColor">Selected Box Background</label>
+          <input type="color" id="backgroundColor" value="#ffffff" />
+        </div>
+
+        <div class="control-group">
+          <label>Actions</label>
+          <div class="button-stack">
+            <button class="primary" id="exportPdf">Export as PDF</button>
+            <button class="danger" id="clearAll">Clear CV</button>
+          </div>
+        </div>
+
+        <div class="hint">
+          Select a box to style it. Drag boxes between columns to reorganize your CV.
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <div class="workspace-header">
+          <div>
+            <h2>Your CV</h2>
+            <span>Click inside any text box to edit its content.</span>
+          </div>
+        </div>
+
+        <section id="cv">
+          <div class="cv-columns" id="cvColumns">
+            <div class="cv-column" data-column="1"></div>
+            <div class="cv-column" data-column="2" style="display: none;"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const cvColumns = document.getElementById("cvColumns");
+      const columns = document.querySelectorAll(".cv-column");
+      const columnCount = document.getElementById("columnCount");
+      const fontFamily = document.getElementById("fontFamily");
+      const textColor = document.getElementById("textColor");
+      const backgroundColor = document.getElementById("backgroundColor");
+      const imageInput = document.getElementById("imageInput");
+
+      let selectedBlock = null;
+      let draggedBlock = null;
+
+      function selectBlock(block) {
+        document.querySelectorAll(".cv-block").forEach(item => {
+          item.classList.remove("selected");
+        });
+
+        selectedBlock = block;
+
+        if (!block) return;
+
+        block.classList.add("selected");
+
+        const computed = getComputedStyle(block);
+        fontFamily.value = computed.fontFamily.replaceAll('"', "").split(",")[0];
+        textColor.value = rgbToHex(computed.color);
+        backgroundColor.value = rgbToHex(computed.backgroundColor);
+      }
+
+      function rgbToHex(rgb) {
+        if (!rgb || rgb === "transparent") return "#ffffff";
+
+        const values = rgb.match(/\d+/g);
+        if (!values) return "#ffffff";
+
+        return "#" + values
+          .slice(0, 3)
+          .map(value => Number(value).toString(16).padStart(2, "0"))
+          .join("");
+      }
+
+      function createBlock(type = "text", imageUrl = "") {
+        const block = document.createElement("div");
+        block.className = "cv-block";
+        block.draggable = true;
+        block.dataset.type = type;
+
+        const content = document.createElement("div");
+        content.className = "cv-block-content";
+
+        if (type === "image") {
+          content.classList.add("image-content");
+
+          const image = document.createElement("img");
+          image.src = imageUrl;
+          image.alt = "CV image";
+
+          const caption = document.createElement("div");
+          caption.className = "image-caption";
+          caption.contentEditable = "true";
+
+          content.appendChild(image);
+          content.appendChild(caption);
+        } else {
+          const title = document.createElement("div");
+          title.className = "cv-title";
+          title.contentEditable = "true";
+          title.textContent = "Section title";
+
+          const body = document.createElement("div");
+          body.className = "cv-body";
+          body.contentEditable = "true";
+          body.textContent = "Write your content here...";
+
+          content.appendChild(title);
+          content.appendChild(body);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "block-actions";
+
+        const upButton = document.createElement("button");
+        upButton.type = "button";
+        upButton.title = "Move up";
+        upButton.textContent = "↑";
+
+        const downButton = document.createElement("button");
+        downButton.type = "button";
+        downButton.title = "Move down";
+        downButton.textContent = "↓";
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.title = "Delete";
+        deleteButton.textContent = "×";
+
+        actions.append(upButton, downButton, deleteButton);
+        block.append(content, actions);
+
+        block.addEventListener("click", event => {
+          event.stopPropagation();
+          selectBlock(block);
+        });
+
+        block.addEventListener("dragstart", () => {
+          draggedBlock = block;
+          block.style.opacity = "0.45";
+        });
+
+        block.addEventListener("dragend", () => {
+          draggedBlock = null;
+          block.style.opacity = "1";
+
+          columns.forEach(column => {
+            column.classList.remove("drag-over");
+          });
+        });
+
+        upButton.addEventListener("click", event => {
+          event.stopPropagation();
+
+          const previous = block.previousElementSibling;
+
+          if (previous && previous.classList.contains("cv-block")) {
+            block.parentNode.insertBefore(block, previous);
+          }
+        });
+
+        downButton.addEventListener("click", event => {
+          event.stopPropagation();
+
+          const next = block.nextElementSibling;
+
+          if (next && next.classList.contains("cv-block")) {
+            block.parentNode.insertBefore(next, block);
+          }
+        });
+
+        deleteButton.addEventListener("click", event => {
+          event.stopPropagation();
+
+          block.remove();
+
+          if (selectedBlock === block) {
+            selectedBlock = null;
+          }
+        });
+
+        return block;
+      }
+      document.getElementById("addText").addEventListener("click", () => {
+        const block = createBlock("text");
+        columns[0].appendChild(block);
+        selectBlock(block);
+        block.querySelector(".cv-block-content").focus();
+      });
+
+      document.getElementById("addImage").addEventListener("click", () => {
+        imageInput.click();
+      });
+
+      imageInput.addEventListener("change", event => {
+        const file = event.target.files[0];
+
+        if (!file) return;
+
+        const reader = new FileReader();
+
+        reader.onload = result => {
+          const block = createBlock("image", result.target.result);
+          columns[0].appendChild(block);
+          selectBlock(block);
+        };
+
+        reader.readAsDataURL(file);
+        imageInput.value = "";
+      });
+
+      columnCount.addEventListener("change", () => {
+        const twoColumns = columnCount.value === "2";
+
+        cvColumns.classList.toggle("two-columns", twoColumns);
+        columns[1].style.display = twoColumns ? "block" : "none";
+
+        if (!twoColumns) {
+          const secondColumnBlocks = [...columns[1].children];
+
+          secondColumnBlocks.forEach(block => {
+            if (block.classList.contains("cv-block")) {
+              columns[0].appendChild(block);
+            }
+          });
+        }
+      });
+
+      fontFamily.addEventListener("change", () => {
+        if (!selectedBlock) return;
+        selectedBlock.style.fontFamily = fontFamily.value;
+      });
+
+      textColor.addEventListener("input", () => {
+        if (!selectedBlock) return;
+        selectedBlock.style.color = textColor.value;
+      });
+
+      backgroundColor.addEventListener("input", () => {
+        if (!selectedBlock) return;
+        selectedBlock.style.backgroundColor = backgroundColor.value;
+      });
+
+      columns.forEach(column => {
+        column.addEventListener("dragover", event => {
+          event.preventDefault();
+          column.classList.add("drag-over");
+        });
+
+        column.addEventListener("dragleave", () => {
+          column.classList.remove("drag-over");
+        });
+
+        column.addEventListener("drop", event => {
+          event.preventDefault();
+          column.classList.remove("drag-over");
+
+          if (draggedBlock) {
+            column.appendChild(draggedBlock);
+          }
+        });
+      });
+
+      document.addEventListener("click", event => {
+        if (!event.target.closest(".cv-block") &&
+          !event.target.closest(".sidebar")) {
+          selectBlock(null);
+        }
+      });
+
+      document.getElementById("clearAll").addEventListener("click", () => {
+        if (confirm("Remove all CV content?")) {
+          columns.forEach(column => {
+            column.innerHTML = "";
+          });
+
+          selectBlock(null);
+        }
+      });
+
+      document.getElementById("exportPdf").addEventListener("click", () => {
+        const cv = document.getElementById("cv");
+        const selected = document.querySelector(".cv-block.selected");
+
+        if (selected) selected.classList.remove("selected");
+
+        const options = {
+          margin: 0,
+          filename: "my-cv.pdf",
+          image: {
+            type: "jpeg",
+            quality: 0.98
+          },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: "#ffffff"
+          },
+          jsPDF: {
+            unit: "px",
+            format: [794, 1123],
+            orientation: "portrait"
+          }
+        };
+
+        html2pdf()
+          .set(options)
+          .from(cv)
+          .save()
+          .then(() => {
+            if (selected) selectBlock(selected);
+          });
+      });
+
+      const starter = createBlock("text");
+
+      starter.querySelector(".cv-title").textContent = "Your Name";
+
+      starter.querySelector(".cv-body").textContent =
+        "Professional Title\n\nEmail · Phone · Location";
+
+      columns[0].appendChild(starter);
+      selectBlock(starter);
+    </script>
+  </body>
+
+  </html>
+
+  <script>
+
+  </script>
+</body>
+
+</html>
